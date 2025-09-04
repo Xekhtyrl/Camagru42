@@ -1,0 +1,37 @@
+﻿@model IEnumerable<Camagru42.Models.Post>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New Post</a>
+</p>
+
+<div class="gallery">
+    @foreach (var post in Model)
+    {
+        if (User.Identity.Name != null && post.Author.UserName == User.Identity.Name)
+            @Html.Partial("../Posts/Details", post)
+    }
+</div>
+
+<!-- Pagination controls -->
+@if (User.Identity.Name != null)
+{
+    <div class="pagination justify-content-center">
+        @if (ViewBag.CurrentPage > 1)
+        {
+            <a href="?page=@(ViewBag.CurrentPage - 1)">Previous</a>
+        }
+
+        <span>Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+
+        @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+        {
+            <a href="?page=@(ViewBag.CurrentPage + 1)">Next</a>
+        }
+    </div>
+}

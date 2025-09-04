@@ -1,0 +1,181 @@
+﻿@model Camagru42.Models.Post
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-9">
+        <form asp-action="Create" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Title" class="control-label"></label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Upload Image</label>
+                <input type="file" name="imageFile" class="form-control" />
+            </div>
+            <hr />
+            <h4>Or take a picture with your webcam 📸</h4>
+
+            <!-- Webcam + draggable overlay -->
+            <div id="camera-container" style="position: relative; display: inline-block; max-width: 100%;">
+                <video id="webcam" autoplay playsinline muted style="width: 640px; max-width: 100%; height: auto; border: 1px solid #ccc;"></video>
+
+
+                <!-- Overlay (draggable & resizable, source changes via dropdown) -->
+                <img id="overlay" src="/overlays/overlay1.png"
+                     style="position:absolute; top:50px; left:50px; width:200px; cursor:move;" />
+            </div>
+
+            <!-- Overlay options -->
+            <select id="overlaySelect" class="form-select mt-2">
+                <option value="overlay1.png">Overlay 1</option>
+                <option value="overlay2.png">Overlay 2</option>
+                <option value="overlay3.png">Overlay 3</option>
+                <option value="overlay4.png">Overlay 4</option>
+                <option value="overlay5.png">Overlay 5</option>
+                <option value="overlay6.png">Overlay 6</option>
+                <option value="overlay7.png">Overlay 7</option>
+                <option value="overlay8.png">Overlay 8</option>
+            </select>
+
+            <button id="captureBtn" type="button" class="btn btn-secondary mt-2">Capture</button>
+            <input type="hidden" id="capturedImagePath" name="CapturedImagePath" />
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+    <div class="col-md-3" style="border: 2px solid lightblue; border-radius: 8px; padding: 10px;">
+        <h5>Previous Posts</h5>
+        <div style="max-height: 800px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 8px;">
+        @if (ViewBag.PreviousPosts != null)
+        {
+            foreach (var post in (List<Post>)ViewBag.PreviousPosts)
+            {
+                <div class="mb-2">
+                    <img src="@post.Img" class="img-thumbnail" alt="Previous post image" />
+                </div>
+            }
+        }
+        </div>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+<script>
+    const video = document.getElementById('webcam');
+    const overlay = document.getElementById('overlay');
+    const select = document.getElementById('overlaySelect');
+
+    // Enable webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => video.srcObject = stream)
+        .catch(err => console.error("Webcam error:", err));
+
+    // Allow overlay drag & resize
+    interact('#overlay')
+        .draggable({
+            listeners: {
+                move(event) {
+                    const target = event.target;
+                    const x = (parseFloat(target.getAttribute('data-x')) || 0) + event.dx;
+                    const y = (parseFloat(target.getAttribute('data-y')) || 0) + event.dy;
+
+                    target.style.transform = `translate(${x}px, ${y}px)`;
+                    target.setAttribute('data-x', x);
+                    target.setAttribute('data-y', y);
+                }
+            }
+        })
+        .resizable({
+            edges: { left: true, right: true, bottom: true, top: true },
+        })
+        .on('resizemove', function (event) {
+            let target = event.target;
+            target.style.width  = event.rect.width + 'px';
+            target.style.height = event.rect.height + 'px';
+        });
+
+    // Switch overlay from dropdown
+    select.addEventListener('change', () => {
+        overlay.src = "/overlays/" + select.value;
+    });
+
+    // Capture photo + overlay
+    document.getElementById('captureBtn').addEventListener('click', () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+
+        // Draw video
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // Get overlay's position & scale relative to video
+        const rect = overlay.getBoundingClientRect();
+        const videoRect = video.getBoundingClientRect();
+
+        const scaleX = canvas.width / videoRect.width;
+        const scaleY = canvas.height / videoRect.height;
+
+        ctx.drawImage(
+            overlay,
+            (rect.left - videoRect.left) * scaleX,
+            (rect.top - videoRect.top) * scaleY,
+            rect.width * scaleX,
+            rect.height * scaleY
+        );
+
+        // Send to server
+        const imageBase64 = canvas.toDataURL('image/png');
+        fetch('/Posts/UploadWithOverlay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                imageBase64,
+                    overlay: {
+                    name: select.value,
+                    x: Math.round((rect.left - videoRect.left) * scaleX),
+                    y: Math.round((rect.top - videoRect.top) * scaleY),
+                    width: Math.round(rect.width * scaleX),
+                    height: Math.round(rect.height * scaleY)
+                    }
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            console.log("Image saved at:", data.filePath);
+            document.getElementById('capturedImagePath').value = data.filePath;
+            alert("Image captured! Now click Create to submit.");
+        })
+        .catch(err => console.error(err));
+    });
+</script>
+
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

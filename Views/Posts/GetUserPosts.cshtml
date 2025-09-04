@@ -1,0 +1,29 @@
+﻿@model IEnumerable<Camagru42.Models.Post>
+
+@{
+    ViewData["Title"] = @Model.FirstOrDefault()?.Author.UserName;
+}
+
+<h1>@Model.FirstOrDefault()?.Author.UserName</h1>
+
+<div class="gallery">
+    @foreach (var post in Model)
+    {
+            @Html.Partial("../Posts/Details", post)
+    }
+</div>
+
+<!-- Pagination controls -->
+<div class="pagination justify-content-center">
+    @if (ViewBag.CurrentPage > 1)
+    {
+        <a href="?page=@(ViewBag.CurrentPage - 1)&userName=@Model.FirstOrDefault()?.Author.UserName">Previous</a>
+    }
+
+    <span>Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+
+    @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+    {
+        <a href="?page=@(ViewBag.CurrentPage + 1)&userName=@Model.FirstOrDefault()?.Author.UserName">Next</a>
+    }
+</div>
