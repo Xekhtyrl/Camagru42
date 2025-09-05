@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Net;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Encodings.Web;
@@ -117,8 +118,9 @@ namespace Camagru42.Controllers
 
             if (user.ReceiveNotification)
             {
+                var safeContent = WebUtility.HtmlEncode(model.Content);
                 await _emailSender.SendEmailAsync(owner.Email, $"{user.UserName} has commented your post \"{post.Title}\"",
-                    $"Hello! <br>{user.UserName} has commented \"{model.Content}\" at {DateTime.UtcNow.ToString("HH:mm")} your post : \"{post.Title}\". Check your post by <a href=\"{postUrl}\">clicking here</a>.");
+                    $"Hello! <br>{user.UserName} has commented \"{safeContent}\" at {DateTime.UtcNow.ToString("HH:mm")} your post : \"{post.Title}\". Check your post by <a href=\"{postUrl}\">clicking here</a>.");
             }
 
             model.Author = user.UserName;

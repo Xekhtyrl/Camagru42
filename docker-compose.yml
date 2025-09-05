@@ -10,7 +10,7 @@ services:
       POSTGRES_DB: camagru_db
     ports:
       - "5432:5432"
-      - "587:587" 
+    restart: unless-stopped
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -28,8 +28,10 @@ services:
       MailjetApiKey: ${MAILJETAPIKEY}
     ports:
       - "8080:8080"
+    restart: on-failure
     volumes:
       - ./wwwroot/uploads:/app/wwwroot/uploads
+      - ./keys:/keys
 
 volumes:
   pgdata:

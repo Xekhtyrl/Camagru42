@@ -79,8 +79,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     const commentsList = document.getElementById(`commentsList-${postId}`);
                     const newComment = document.createElement("div");
                     newComment.classList.add("comment");
-                    newComment.innerHTML = `<strong>${data.author}</strong>: ${data.content} <br />
-                    <small class="text-muted">${data.createdAt}</small>`;
+                    
+                    // Author
+                    const authorStrong = document.createElement("strong");
+                    authorStrong.textContent = data.author;
+                    newComment.appendChild(authorStrong);
+
+                    // Separator
+                    newComment.appendChild(document.createTextNode(`: ${data.content} `));
+
+                    // Date
+                    const dateSmall = document.createElement("small");
+                    dateSmall.classList.add("text-muted");
+                    dateSmall.textContent = data.createdAt;
+                    newComment.appendChild(document.createElement("br"));
+                    newComment.appendChild(dateSmall);
                     commentsList.prepend(newComment);
 
                     countSpan.textContent = data.commentCount;
