@@ -38,7 +38,7 @@ WORKDIR /app
 COPY --from=publish /app/publish .
 
 USER root
-RUN chown -R $APP_UID:$APP_UID wwwroot/uploads
+RUN mkdir -p wwwroot/uploads && chown -R $APP_UID:$APP_UID wwwroot/uploads
 USER $APP_UID
 
 ENTRYPOINT ["dotnet", "Camagru42.dll"]

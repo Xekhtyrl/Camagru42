@@ -152,7 +152,7 @@ namespace Camagru42.Controllers
 
             var fileName = $"{Guid.NewGuid():N}.png";
             var savePath = Path.Combine("wwwroot/uploads", fileName);
-
+            // _fileService.CheckDirectoryPath();
             await webcamImage.SaveAsync(savePath, new PngEncoder());
 
             return Ok(new { filePath = $"/uploads/{fileName}" });

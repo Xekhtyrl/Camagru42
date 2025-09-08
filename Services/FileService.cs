@@ -3,6 +3,7 @@ using Camagru42.DTO;
 using Microsoft.Net.Http.Headers;
 using System.Drawing;
 using Microsoft.IdentityModel.Tokens;
+using System.IO;
 
 namespace Camagru42.Services
 {
@@ -10,8 +11,17 @@ namespace Camagru42.Services
     {
         private readonly List<string> _allowedExtension = [".png", ".jpg", ".jpeg"];
 
+        public void CheckDirectoryPath()
+        {
+            var uploadsPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads");
+
+            if (!Directory.Exists(uploadsPath))
+                Directory.CreateDirectory(uploadsPath);
+        }
+
         public async Task<FileUploadSummary> UploadAsync(Stream fileStream, string fileName)
         {
+            CheckDirectoryPath();
             var savePath = Path.Combine("wwwroot/uploads/", fileName);
             for (int i = 1; File.Exists(savePath); i++)
             {
