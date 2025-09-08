@@ -15,14 +15,12 @@ namespace Camagru42.Services
         {
             Options = optionsAccessor.Value;
             _logger = logger;
-            Console.WriteLine($"\n\nAPI Key: {Options.MailjetApiKey}, Secret Key: {Options.MailjetSecretKey}");
         }
 
         public AuthMessageSenderOptions Options { get; } //Set with Secret Manager.
 
         public async Task SendEmailAsync(string toEmail, string subject, string message)
         {
-            Console.WriteLine($"\n\nAPI Key: {Options.MailjetApiKey}, Secret Key: {Options.MailjetSecretKey}");
             if (string.IsNullOrEmpty(Options.MailjetApiKey) || string.IsNullOrEmpty(Options.MailjetSecretKey))
             {
                 throw new Exception("Mailjet API credentials are missing.");

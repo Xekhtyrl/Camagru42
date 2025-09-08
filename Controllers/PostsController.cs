@@ -144,7 +144,6 @@ namespace Camagru42.Controllers
             using var webcamImage = await Image.LoadAsync(new MemoryStream(webcamBytes));
 
             // Load overlay from wwwroot/overlays folder
-            Console.WriteLine("Model : ", model);
             var overlayPath = Path.Combine("wwwroot/overlays", model.Overlay.Name);
             using var overlayImage = await Image.LoadAsync(overlayPath);
 
@@ -304,16 +303,13 @@ namespace Camagru42.Controllers
 
             if (post == null) return NotFound();
 
-            Console.WriteLine("Like called for post ID: " + id);
             if (post.LikedByIDs.Contains(user.Id))
             {
-                Console.WriteLine($"User {user.Id} already liked this post, decrementing likes.");
                 post.Likes--; // If user already liked, decrement likes
                 post.LikedByIDs.Remove(user.Id); // Remove user from liked list
             }
             else
             {
-                Console.WriteLine($"User {user.Id} has not liked this post, incrementing likes.");
                 post.Likes++; // If user hasn't liked, increment likes
                 post.LikedByIDs.Add(user.Id); // Add user to liked list
             }

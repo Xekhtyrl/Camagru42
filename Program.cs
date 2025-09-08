@@ -22,9 +22,6 @@ var dbPassword = builder.Configuration["DbPassword"];
 
 var connectionString = $"Host=db;Port=5432;Database=camagru_db;Username={dbUser};Password={dbPassword}";
 
-Console.WriteLine($"Connection555 String: {connectionString}");
-Console.WriteLine($"API Key {builder.Configuration["MailjetApiKey"]}, API Secret {builder.Configuration["MailjetSecretKey"]}");
-
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
 ;

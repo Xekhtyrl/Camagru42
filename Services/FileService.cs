@@ -19,8 +19,6 @@ namespace Camagru42.Services
                 var extension = Path.GetExtension(fileName);
                 savePath = Path.Combine("wwwroot/uploads/", $"{fileNameWithoutExtension}({i}){extension}");
             }
-            Console.WriteLine($"File Name: {fileName}");
-            Console.WriteLine($"Save Path: {savePath}");
 
             if (!validExtension(fileName))
                 throw new InvalidDataException("Invalid file format!");

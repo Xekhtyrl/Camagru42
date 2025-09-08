@@ -36,7 +36,6 @@ namespace Camagru42.Controllers
 
         public async Task<IActionResult> LoadPage(int page = 1, int pageSize = 5)
         {
-            Console.WriteLine("Loading page: " + page);
             var posts = await _context.Post
                 .Include(p => p.Author)
                 .Include(p => p.Comments)
